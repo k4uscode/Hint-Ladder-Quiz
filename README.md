@@ -13,7 +13,7 @@ A mobile-friendly practice quiz for **Applied Mechanics (CV124ES102), Unit II**,
 HTML, CSS, JavaScript (single file, no libraries). Built with the help of Claude (Anthropic) and Visual Studio Code, hosted on GitHub Pages.
 
 ## Run it
-Open `index.html` in any browser, or visit the live site (GitHub Pages link).
+Open `index.html` in any browser, or visit the live site ([GitHub Pages link](https://github.com/k4uscode/Hint-Ladder-Quiz)).
 
 ## Project files
 - `index.html` – the complete quiz
