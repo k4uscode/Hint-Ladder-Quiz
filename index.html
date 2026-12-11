@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hint Ladder Quiz – Applied Mechanics</title>
+<style>
+:root{--bg:#eef0fb;--card:#fff;--ink:#27304a;--mute:#6b7494;--pri:#5b63d3;--pri-d:#464eb8;--line:#dfe3f5;--ok:#2fae82;--ok-bg:#e6f7f0;--c1:#fff3d6;--c1b:#f0b445;--c2:#e2efff;--c2b:#5fa3ee;--c3:#e7f6ee;--c3b:#3fb985}
+@media (prefers-color-scheme:dark){:root{--bg:#171a2b;--card:#222640;--ink:#eceffc;--mute:#a2a9c9;--line:#363b5e;--ok-bg:#1d3a34;--c1:#3b3320;--c2:#1f3250;--c3:#1d3a34;--pri:#7b83f0;--pri-d:#9aa1ff}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;line-height:1.55;min-height:100vh;padding:16px}
+.app{max-width:680px;margin:0 auto}
+header{margin-bottom:16px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:8px;gap:8px}
+.xp{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:.9rem;color:var(--pri-d)}
+.bar{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#7b83f0,#2fae82);border-radius:999px;transition:width .5s ease}
+.steps{display:flex;gap:4px;margin-top:8px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--pri)}
+.card{background:var(--card);border-radius:24px;padding:24px;box-shadow:0 8px 30px rgba(70,78,184,.12)}
+.topic{display:inline-block;background:var(--bg);color:var(--pri-d);font-weight:600;font-size:.85rem;padding:4px 12px;border-radius:999px;margin-bottom:12px}
+h1,h2{margin:0}
+.q{font-size:1.3rem;font-weight:650;line-height:1.45;margin:0 0 20px;outline:none}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:1.05rem;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--pri);transform:translateY(-1px)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.opt b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:.9rem;color:var(--pri-d)}
+.opt:disabled{cursor:not-allowed}
+.opt.tried{opacity:.55;background:var(--bg);text-decoration:line-through;text-decoration-color:var(--mute)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);opacity:1;text-decoration:none}
+.opt.right b{background:var(--ok);color:#fff}
+.ladder{margin-top:20px;display:grid;gap:10px}
+.clue{border-left:6px solid;border-radius:14px;padding:12px 16px;animation:pop .35s ease}
+.clue h3{margin:0 0 4px;font-size:.95rem}
+.clue p{margin:0}
+.k1{background:var(--c1);border-color:var(--c1b)}
+.k2{background:var(--c2);border-color:var(--c2b)}
+.k3{background:var(--c3);border-color:var(--c3b)}
+.locked{border:2px dashed var(--line);color:var(--mute);border-radius:14px;padding:10px 16px;font-size:.95rem}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.msg{margin-top:16px;padding:12px 16px;border-radius:14px;background:var(--ok-bg);font-weight:600}
+.msg.soft{background:var(--c1)}
+.foot{display:flex;justify-content:flex-end;margin-top:18px}
+.btn{font:inherit;font-weight:650;font-size:1.05rem;color:#fff;background:var(--pri);border:0;border-radius:14px;padding:12px 26px;cursor:pointer}
+.btn:hover{background:var(--pri-d)}
+.end{text-align:center}
+.stars{font-size:2.4rem;letter-spacing:6px;margin:8px 0}
+.big{font-size:2.2rem;font-weight:700;color:var(--pri-d)}
+.tl{list-style:none;padding:0;margin:20px 0;text-align:left}
+.tl li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:480px){.card{padding:18px}.q{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><span id="count">Question 1 of 15</span><span class="xp" id="xp">⭐ 0 XP</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="1" id="pb"><div class="fill" id="fill"></div></div>
+    <div class="steps" id="steps"></div>
+  </header>
+  <main class="card" id="main"></main>
+</div>
+
+<script>
+const QUESTIONS = [
+{t:"Resultant of Forces",q:"Two forces, 12 N and 8 N, pull on the same point in the same direction. What is the resultant force?",o:["4 N","20 N","96 N","10 N"],a:1,
+ h:["When forces act along the same line in the same direction, you simply add them: R = F₁ + F₂.","Here F₁ = 12 N and F₂ = 8 N. Both pull the same way, so both are positive.","Step 1: R = F₁ + F₂<br>Step 2: R = 12 + 8<br>Step 3: R = <b>20 N</b>, in the same direction as the two forces."]},
+{t:"Resultant of Forces",q:"A horizontal force of 30 N and a vertical force of 40 N act at the same point. What is the magnitude of the resultant?",o:["70 N","10 N","35 N","50 N"],a:3,
+ h:["Two perpendicular forces form a right-angled triangle. Use Pythagoras: R = √(P² + Q²).","Let P = 30 N and Q = 40 N. Square each one, add them, then take the square root.","Step 1: 30² = 900 and 40² = 1600<br>Step 2: 900 + 1600 = 2500<br>Step 3: R = √2500 = <b>50 N</b> (a 3-4-5 triangle, scaled by 10)."]},
+{t:"Resultant of Forces",q:"Two forces of 10 N each act at a point with an angle of 60° between them. What is the magnitude of the resultant?",o:["20 N","14.1 N","17.3 N","10 N"],a:2,
+ h:["For two forces at an angle θ: R = √(P² + Q² + 2PQ cosθ).","P = 10 N, Q = 10 N, θ = 60°, and cos 60° = 0.5. Put these values into the formula.","Step 1: R² = 10² + 10² + 2 × 10 × 10 × 0.5<br>Step 2: R² = 100 + 100 + 100 = 300<br>Step 3: R = √300 = <b>17.3 N</b>"]},
+{t:"Moments",q:"A force of 20 N acts at a perpendicular distance of 3 m from a point O. What is the moment of the force about O?",o:["60 N·m","23 N·m","6.7 N·m","17 N·m"],a:0,
+ h:["Moment = Force × perpendicular distance, so M = F × d.","F = 20 N and d = 3 m. The distance is already perpendicular, so no angle is needed.","Step 1: M = F × d<br>Step 2: M = 20 × 3<br>Step 3: M = <b>60 N·m</b>"]},
+{t:"Moments",q:"A 10 N force acts on a beam at point B, 4 m from end A. The force makes a 30° angle with the beam. What is its moment about A?",o:["10 N·m","34.6 N·m","20 N·m","40 N·m"],a:2,
+ h:["Only the part of the force that is perpendicular to the beam can turn it. That part is F sinθ, where θ is measured from the beam.","F⊥ = 10 × sin 30° = 10 × 0.5. The distance from A is 4 m.","Step 1: F⊥ = 10 sin 30° = 5 N<br>Step 2: M = F⊥ × d = 5 × 4<br>Step 3: M = <b>20 N·m</b><br>(The 34.6 N·m answer uses cos 30°, which is the part along the beam. That part gives no turning.)"]},
+{t:"Moments",q:"Two parallel forces of 25 N each act in opposite directions, 0.4 m apart, forming a couple. What is the moment of the couple?",o:["10 N·m","0 N·m","62.5 N·m","25 N·m"],a:0,
+ h:["A couple is two equal, opposite, parallel forces. Its moment = F × d, where d is the perpendicular distance between the two forces.","Use one force only: F = 25 N. The distance between the lines of action is d = 0.4 m.","Step 1: M = F × d<br>Step 2: M = 25 × 0.4<br>Step 3: M = <b>10 N·m</b><br>(The forces cancel each other as a push, but they still produce a turning effect.)"]},
+{t:"Equilibrium",q:"A body is in equilibrium under only two forces. One force is 50 N acting east. What must the other force be?",o:["50 N east","25 N west","50 N west","100 N west"],a:2,
+ h:["Equilibrium means the resultant is zero (ΣF = 0). Two forces can only do this if they are equal, opposite, and along the same line.","The other force must have the same size as 50 N, and point the opposite way to east.","Step 1: Take east as positive: 50 + F = 0<br>Step 2: F = −50 N<br>Step 3: The minus sign means west. Answer: <b>50 N west</b>."]},
+{t:"Equilibrium",q:"Three forces keep a point in equilibrium. Force A = 100 N. The angle between forces B and C is 90°, and the angle between A and C is 135°. Find force B.",o:["100 N","141.4 N","70.7 N","50 N"],a:2,
+ h:["Lami's theorem: A / sin(angle between B and C) = B / sin(angle between A and C) = C / sin(angle between A and B). Each force goes with the angle opposite to it.","A goes with 90°. B goes with the angle between A and C, which is 135°. So 100 / sin 90° = B / sin 135°.","Step 1: sin 90° = 1 and sin 135° = 0.7071<br>Step 2: B = 100 × 0.7071 / 1<br>Step 3: B = <b>70.7 N</b>"]},
+{t:"Equilibrium",q:"A 100 N lamp hangs at rest from two strings on opposite sides. String 1 makes 30° with the horizontal ceiling and String 2 makes 60°. What is the tension in String 2?",o:["50 N","100 N","173.2 N","86.6 N"],a:3,
+ h:["Three forces meet at the lamp (weight W, tension T₁, tension T₂), so use Lami's theorem: W / sin(angle between T₁ and T₂) = T₂ / sin(angle between T₁ and W).","Angle between the strings = 180° − 30° − 60° = 90°. String 1 is 60° from the vertical, so the angle between T₁ and the downward weight = 180° − 60° = 120°.","Step 1: 100 / sin 90° = T₂ / sin 120°<br>Step 2: T₂ = 100 × 0.866 / 1<br>Step 3: T₂ = <b>86.6 N</b><br>(Check: T₁ = 100 × sin 150° = 50 N, the flatter string carries less.)"]},
+{t:"Friction",q:"A 100 N block rests on a horizontal floor. It just begins to slide when pushed with a horizontal force of 30 N. What is the coefficient of friction?",o:["3.3","0.3","0.7","30"],a:1,
+ h:["At the point of sliding, friction is at its limit: μ = F / N (friction force ÷ normal reaction).","On a horizontal floor, N equals the weight = 100 N. At the point of sliding, friction equals the push = 30 N.","Step 1: μ = F / N<br>Step 2: μ = 30 / 100<br>Step 3: μ = <b>0.3</b> (3.3 comes from dividing the wrong way round)."]},
+{t:"Friction",q:"A 200 N crate rests on a horizontal floor where μ = 0.25. What horizontal pull is needed to just start it moving?",o:["25 N","800 N","200 N","50 N"],a:3,
+ h:["Friction that must be beaten: F = μ × N. A horizontal pull does not change N, so N = weight.","N = 200 N and μ = 0.25. The pull needed equals the friction force.","Step 1: F = μN<br>Step 2: F = 0.25 × 200<br>Step 3: F = <b>50 N</b>"]},
+{t:"Friction",q:"A block on a rough plane is just about to slide down when the plane is tilted to 30°. What is the coefficient of friction between block and plane?",o:["0.50","0.87","0.58","1.73"],a:2,
+ h:["At the point of sliding on an incline, μ = tan θ, where θ is the angle of the plane.","θ = 30°. Find tan 30° (it equals 1 ÷ √3).","Step 1: μ = tan θ<br>Step 2: μ = tan 30°<br>Step 3: μ = <b>0.577 ≈ 0.58</b><br>(0.50 is sin 30°, 0.87 is cos 30°, 1.73 is tan 60°.)"]},
+{t:"Centroids",q:"A rectangle is 6 cm wide and 4 cm tall. Where is its centroid, measured from the bottom-left corner (x, y)?",o:["(3 cm, 4 cm)","(6 cm, 4 cm)","(2 cm, 3 cm)","(3 cm, 2 cm)"],a:3,
+ h:["The centroid of a rectangle sits where its diagonals cross: half the width across, and half the height up.","x̄ = b / 2 and ȳ = d / 2, using b = 6 cm and d = 4 cm.","Step 1: x̄ = 6 / 2 = 3 cm<br>Step 2: ȳ = 4 / 2 = 2 cm<br>Step 3: Centroid = <b>(3 cm, 2 cm)</b>"]},
+{t:"Centroids",q:"An I-section has top and bottom flanges of 100 mm × 20 mm, and a web 20 mm wide and 160 mm tall between them. How high is the centroid above the base?",o:["80 mm","120 mm","100 mm","60 mm"],a:2,
+ h:["If a shape is symmetric about an axis, its centroid lies on that axis.","The I-section is symmetric top to bottom, so ȳ is at the middle of the total height. Total height = 20 + 160 + 20.","Step 1: Total height = 200 mm<br>Step 2: ȳ = 200 / 2<br>Step 3: ȳ = <b>100 mm</b> above the base."]},
+{t:"Centroids",q:"An L-section has a vertical leg 100 mm tall and 20 mm thick, and a horizontal leg 60 mm long (overall) and 20 mm thick along the bottom. How high is the centroid above the base?",o:["50.0 mm","30.0 mm","38.6 mm","45.0 mm"],a:2,
+ h:["Split the shape into rectangles, then use ȳ = (A₁y₁ + A₂y₂) / (A₁ + A₂), where y is each piece's own centroid height.","Rectangle 1: the full vertical leg, 20 × 100 → A₁ = 2000 mm², y₁ = 50 mm. Rectangle 2: the leftover bottom part, 40 × 20 → A₂ = 800 mm², y₂ = 10 mm.","Step 1: A₁y₁ + A₂y₂ = 2000 × 50 + 800 × 10 = 108 000<br>Step 2: A₁ + A₂ = 2800<br>Step 3: ȳ = 108 000 / 2800 = <b>38.6 mm</b>"]}
+];
+
+const CLUES = ["Clue 1: Formula","Clue 2: Setup","Clue 3: Solution"];
+const XP_BY_TRY = [10,7,4,2];
+const CHEERS = ["Great work! That is correct.","Yes! Nice thinking.","Correct. You are getting it!","Well done. Keep going!"];
+const NUDGES = ["Not yet, and that is fine. Read the clue and try again.","Good effort! Use the new clue and have another go.","Almost there. This last clue walks through the answer."];
+
+const $ = id => document.getElementById(id);
+const main = $("main");
+let cur = 0, xp = 0, wrong = 0, locked = false, tried = [], log = [];
+
+$("steps").innerHTML = QUESTIONS.map(() => "<i></i>").join("");
+
+function head(){
+  $("count").textContent = "Question " + (cur + 1) + " of " + QUESTIONS.length;
+  $("xp").textContent = "⭐ " + xp + " XP";
+  $("fill").style.width = (cur / QUESTIONS.length * 100) + "%";
+  $("pb").setAttribute("aria-valuenow", cur + 1);
+  [...$("steps").children].forEach((s, i) => s.classList.toggle("on", i <= cur));
+}
+
+function show(){
+  const d = QUESTIONS[cur];
+  wrong = 0; locked = false; tried = [];
+  head();
+  main.innerHTML =
+    '<span class="topic">' + d.t + '</span>' +
+    '<h2 class="q" id="qt" tabindex="-1">' + d.q + '</h2>' +
+    '<div class="opts" id="opts">' + d.o.map((t, i) =>
+      '<button class="opt" data-i="' + i + '"><b>' + "ABCD"[i] + '</b><span>' + t + '</span></button>').join("") + '</div>' +
+    '<div class="ladder" id="ladder" aria-live="polite"></div>' +
+    '<div id="fb"></div><div class="foot" id="foot"></div>';
+  $("opts").addEventListener("click", e => {
+    const b = e.target.closest(".opt");
+    if (b && !locked && !b.disabled) pick(+b.dataset.i);
+  });
+  ladder();
+  $("qt").focus({preventScroll:true});
+}
+
+function ladder(){
+  const d = QUESTIONS[cur];
+  let html = "";
+  for (let i = 0; i < 3; i++) {
+    if (i < wrong) html += '<div class="clue k' + (i + 1) + '"><h3>' + CLUES[i] + '</h3><p>' + d.h[i] + '</p></div>';
+    else if (i === wrong && !locked) html += '<div class="locked">🔒 ' + CLUES[i] + ' unlocks if you need it</div>';
+  }
+  $("ladder").innerHTML = html;
+}
+
+function mark(){
+  const d = QUESTIONS[cur];
+  document.querySelectorAll(".opt").forEach(b => {
+    const i = +b.dataset.i;
+    b.disabled = true;
+    if (i === d.a) b.classList.add("right");
+    else if (tried.includes(i)) b.classList.add("tried");
+  });
+}
+
+function pick(i){
+  const d = QUESTIONS[cur];
+  if (i === d.a) {
+    const gain = XP_BY_TRY[wrong];
+    xp += gain; log.push({t:d.t, tries:wrong, gain});
+    locked = true; mark(); ladder(); head();
+    $("fb").innerHTML = '<div class="msg">' + CHEERS[cur % CHEERS.length] + ' +' + gain + ' XP</div>';
+    finish();
+  } else {
+    tried.push(i);
+    const b = document.querySelector('.opt[data-i="' + i + '"]');
+    b.disabled = true; b.classList.add("tried");
+    wrong++;
+    if (wrong >= 3) {
+      xp += XP_BY_TRY[3]; log.push({t:d.t, tries:3, gain:XP_BY_TRY[3]});
+      locked = true; mark(); head();
+      $("fb").innerHTML = '<div class="msg soft">Read the steps above, then move on. Learning from the solution counts! +' + XP_BY_TRY[3] + ' XP</div>';
+      ladder(); finish();
+    } else {
+      $("fb").innerHTML = '<div class="msg soft">' + NUDGES[wrong - 1] + '</div>';
+      ladder();
+    }
+  }
+}
+
+function finish(){
+  const last = cur === QUESTIONS.length - 1;
+  $("foot").innerHTML = '<button class="btn" id="next">' + (last ? "See my results" : "Next question") + '</button>';
+  $("next").focus();
+  $("next").addEventListener("click", () => {
+    if (last) results();
+    else { cur++; show(); window.scrollTo({top:0,behavior:"smooth"}); }
+  });
+}
+
+function results(){
+  cur = QUESTIONS.length - 1; head();
+  $("fill").style.width = "100%";
+  $("count").textContent = "All done!";
+  const max = QUESTIONS.length * XP_BY_TRY[0];
+  const stars = xp >= max * .8 ? 3 : xp >= max * .5 ? 2 : 1;
+  const first = log.filter(l => l.tries === 0).length;
+  const topics = [...new Set(QUESTIONS.map(q => q.t))];
+  main.innerHTML =
+    '<div class="end"><h2 class="q" id="qt" tabindex="-1">You finished the quiz!</h2>' +
+    '<div class="stars" aria-label="' + stars + ' out of 3 stars">' + "★".repeat(stars) + '<span style="opacity:.25">' + "★".repeat(3 - stars) + '</span></div>' +
+    '<div class="big">' + xp + ' / ' + max + ' XP</div>' +
+    '<p>You answered ' + first + ' question' + (first === 1 ? "" : "s") + ' on the first try. Every clue you used helped you learn. Well done for sticking with it!</p>' +
+    '<ul class="tl">' + topics.map(t => {
+      const g = log.filter(l => l.t === t).reduce((s, l) => s + l.gain, 0);
+      return '<li><span>' + t + '</span><strong>' + g + ' / 30 XP</strong></li>';
+    }).join("") + '</ul>' +
+    '<button class="btn" id="again">Play again</button></div>';
+  $("again").addEventListener("click", () => { cur = 0; xp = 0; log = []; show(); });
+  $("qt").focus({preventScroll:true});
+}
+
+show();
+</script>
+</body>
+</html>
